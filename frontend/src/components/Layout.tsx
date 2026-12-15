@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { initials } from '../utils/format';
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -29,9 +30,12 @@ export function Layout() {
                   New post
                 </NavLink>
                 <span className="nav__user" title={user.email}>
-                  {user.name}
+                  <span className="avatar" aria-hidden="true">
+                    {initials(user.name)}
+                  </span>
+                  <span>{user.name}</span>
                 </span>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={handleLogout}>
+                <button type="button" className="btn btn--sm" onClick={handleLogout}>
                   Log out
                 </button>
               </>
@@ -52,7 +56,10 @@ export function Layout() {
       </main>
 
       <footer className="footer">
-        <div className="container">Blog Post Manager · built with React &amp; Express</div>
+        <div className="container footer__inner">
+          <strong>Blog Post Manager</strong>
+          <span className="muted">Built with React, Express and PostgreSQL</span>
+        </div>
       </footer>
     </>
   );

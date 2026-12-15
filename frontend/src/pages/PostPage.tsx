@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { usePost } from '../hooks/usePosts';
-import { formatDate, readingTime } from '../utils/format';
+import { accentFor, formatDate, initials, readingTime } from '../utils/format';
 import { NotFoundPage } from './NotFoundPage';
 
 export function PostPage() {
@@ -60,32 +60,46 @@ export function PostPage() {
       </Link>
 
       <header className="post__header">
-        <h1>{post.title}</h1>
-        <p className="muted">
-          By <strong>{post.author.name}</strong> ·{' '}
-          <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time> ·{' '}
+        <span className={`eyebrow post__tag accent-${accentFor(post.id)}`}>
           {readingTime(post.content)}
-          {edited && <> · edited {formatDate(post.updatedAt)}</>}
-        </p>
+        </span>
+        <h1>{post.title}</h1>
 
-        {isOwner && (
-          <div className="post__actions">
-            <Link to={`/posts/${post.id}/edit`} className="btn btn--ghost btn--sm">
-              Edit
-            </Link>
-            <button
-              type="button"
-              className="btn btn--danger btn--sm"
-              onClick={() => setConfirmOpen(true)}
-            >
-              Delete
-            </button>
+        <div className="byline">
+          <span className="avatar avatar--lg" aria-hidden="true">
+            {initials(post.author.name)}
+          </span>
+          <div>
+            <strong>{post.author.name}</strong>
+            <p className="muted">
+              <time dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
+              {edited && <> · edited {formatDate(post.updatedAt)}</>}
+            </p>
           </div>
-        )}
+
+          {isOwner && (
+            <div className="post__actions">
+              <Link to={`/posts/${post.id}/edit`} className="btn btn--sm">
+                Edit
+              </Link>
+              <button
+                type="button"
+                className="btn btn--danger btn--sm"
+                onClick={() => setConfirmOpen(true)}
+              >
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
       {/* Rendered as plain text on purpose - no dangerouslySetInnerHTML, so no XSS via post content */}
       <div className="post__content">{post.content}</div>
+
+      <div className="post__end" aria-hidden="true">
+        ✦ ✦ ✦
+      </div>
 
       <ConfirmDialog
         open={confirmOpen}

@@ -48,8 +48,9 @@ export function EditPostPage() {
   };
 
   return (
-    <section className="narrow">
+    <section className="narrow form-page">
       <h1>Edit post</h1>
+      <p className="muted">Update your post. Changes go live as soon as you save.</p>
       <PostForm
         initialValues={{ title: post.title, content: post.content }}
         submitLabel="Save changes"

@@ -17,8 +17,9 @@ export function NewPostPage() {
   };
 
   return (
-    <section className="narrow">
+    <section className="narrow form-page">
       <h1>New post</h1>
+      <p className="muted">Write something people will want to read.</p>
       <PostForm submitLabel="Publish" onSubmit={handleSubmit} onCancel={() => navigate(-1)} />
     </section>
   );

@@ -18,3 +18,16 @@ export function readingTime(text: string): string {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.round(words / 200))} min read`;
 }
+
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?')[0];
+  return letters.toUpperCase();
+}
+
+// Same post always gets the same colour, so cards don't change colour between visits
+export function accentFor(key: string, count = 5): number {
+  let hash = 0;
+  for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return hash % count;
+}

@@ -66,6 +66,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   return (
     <section className="auth">
       <form className="form card" onSubmit={handleSubmit} noValidate>
+        <span className="eyebrow auth__badge">{isRegister ? 'Join in' : 'Hello again'}</span>
         <h1>{isRegister ? 'Create an account' : 'Welcome back'}</h1>
         <p className="muted">
           {isRegister ? 'Sign up to start publishing posts.' : 'Log in to write and manage posts.'}
