@@ -102,11 +102,14 @@ The backend tests cover the services, the API endpoints and the SQL itself, usin
 
 ## How I used AI
 
-The brief encourages using AI tools, so I built this with Claude Code as my coding agent. It helped me write the code quickly, while I decided what got built, set the standard for the code, made the trade-offs and checked that everything actually works.
+The brief encourages using AI tools, so I built this together with Claude Code, an AI coding agent. I treated it like a fast pair programmer: I decided what to build and how it should work, it wrote a lot of the code, and I reviewed, tested and pushed back until things were right.
 
-A few things I did along the way:
-- Went through the brief point by point so nothing was missed, then added all three bonuses.
-- Asked for readable code with comments only where they help, and a commit history that shows the build step by step.
-- Switched from Java to TypeScript when the Java tools wouldn't install on my machine, so the project could be properly built and tested.
-- Installed Docker, fixed a permissions problem so it runs without `sudo`, and ran the full app against a real Postgres database. I also set up the GitHub repo and CI.
-- Didn't count anything as done without proof: passing tests, a green CI run, every flow tested in the browser, and the Docker setup checked end to end.
+What that looked like in practice:
+
+- **I planned the work.** I went through the brief requirement by requirement, decided what to build first, and chose to go for all three bonus items.
+- **I made the technical calls.** When the Java tools wouldn't install on my machine, I switched the backend to TypeScript so the whole project could be built and tested rather than shipped untested.
+- **I ran and tested it myself.** I set up Docker on my machine, fixed a permissions problem so it runs without `sudo`, brought up the full stack and went through signing up, writing, editing and deleting posts by hand.
+- **I caught a real bug.** While testing, I noticed my browser kept showing the old design after a rebuild. We traced it to nginx not sending cache headers for `index.html` and fixed it, which also brought back security headers that were missing on static files.
+- **I pushed for a better UI.** After using the first version I wasn't happy with how plain it looked, so I asked for a bolder, more professional blog design and reviewed it in the browser.
+- **I set the quality bar.** Readable code with comments only where they help, a commit history that tells the story of the build, 63 automated tests and CI on every push.
+- **I looked after the repo.** GitHub setup, authentication, CI, and editing this README so a reviewer can get the important parts quickly.
