@@ -1,115 +1,112 @@
 # Blog Post Manager
 
-A full-stack app for writing and managing blog posts. Anyone can read posts. Once you sign up, you can write your own and edit or delete them.
+This is my submission for the Fintrellis full-stack assignment. It's a small blog app where anyone can read posts, and once you sign up you can write your own posts and edit or delete them.
 
-**Stack:** React + TypeScript (frontend) · Node.js + Express + TypeScript (API) · PostgreSQL · Docker
+The backend is Node.js, Express and TypeScript with a PostgreSQL database. The frontend is React with TypeScript. Everything runs in Docker.
 
----
+## Running it
 
-## Quick start
+You need Docker installed. From the project folder, run:
 
 ```bash
 docker compose up --build
 ```
 
-Then open **http://localhost:8080**, create an account and write a post.
+The first build takes a minute or two. When it's done, open http://localhost:8080, create an account and try writing, editing and deleting a post.
 
-That one command starts the database, the API and the web app. The database tables are created automatically.
+This starts three containers: the database, the API on port 4000 and the web app on port 8080. The database tables are created automatically when the API starts.
+
+To stop it, press `Ctrl+C`. Running `docker compose down -v` removes the containers and wipes the database.
 
 <details>
 <summary>Running without Docker</summary>
 
-You need Node 20+ and a PostgreSQL database (`docker compose up -d db` gives you one).
+You need Node 20 or newer and a PostgreSQL database (`docker compose up -d db` starts one).
 
 ```bash
-# terminal 1 – API on :4000
+# terminal 1: API on port 4000
 cd backend && cp .env.example .env && npm install && npm run dev
 
-# terminal 2 – web app on :5173
+# terminal 2: web app on port 5173
 cd frontend && npm install && npm run dev
 ```
 </details>
 
----
+## What I built
 
-## What's covered
+I covered everything the brief asked for and added all three bonus items.
 
-| Requirement | How |
-| --- | --- |
-| RESTful API with CRUD | `GET/POST/PUT/DELETE /api/posts`, plus search and pagination |
-| Error handling, logging, validation | One consistent error format, structured request logs, input checked on every request |
-| SOLID principles | Clear layers, each class with one job, dependencies passed in through interfaces |
-| Database | PostgreSQL |
-| Unit tests | 50 backend tests + 13 frontend tests, run in CI on every push |
-| React UI with forms | Create, edit and delete forms with inline validation |
-| List/grid, responsive | Card grid that adapts from desktop to phone |
-| React state management | `useState` for forms, Context for login state and notifications |
-| **Bonus:** React Router | Home, view post, new post, edit post, login, sign up, 404 |
-| **Bonus:** Docker | Database + API + web app with one command |
-| **Bonus:** Authentication | Sign up / log in; only a post's author can edit or delete it |
+**Backend**
+- REST API for posts with create, read, update and delete, plus search and pagination
+- Input validation on every request, and errors that always come back in the same format
+- Structured logging, with an id on each request so it's easy to trace
+- Code split into layers that follow SOLID (more on that below)
+- PostgreSQL database
+- 50 unit and API tests
 
----
+**Frontend**
+- React app with forms to add, edit and delete posts, with validation on each field
+- Posts shown in a card grid that works on desktop and mobile
+- State managed with React's own tools (`useState` and Context)
+- 13 tests
 
-## How it's built
+**Bonus**
+- React Router with pages for home, view post, new post, edit post, login, sign up and 404
+- Docker setup that runs the whole app with one command
+- Sign up and login, where only the author of a post can edit or delete it
+
+## How the backend is structured
+
+Every request goes through the same path:
 
 ```
-Browser ──► React app ──► Express API ──► PostgreSQL
-                              │
-             routes → controller → service → repository
+routes → controller → service → repository → PostgreSQL
 ```
 
-Each layer of the API has one job:
+The controller handles the HTTP side, the service holds the business rules (like "only the author can edit this post"), and the repository is the only part that talks to the database. The service receives the repository as an interface, so I can test it with a fake one, and the database could be swapped out without touching the business rules.
 
-- **Controller:** reads the request and sends the response.
-- **Service:** the business rules, e.g. "only the author can edit this post".
-- **Repository:** talks to the database.
+## Decisions worth mentioning
 
-The service depends on an interface, not on Postgres directly. That keeps it easy to test, and the database could be swapped without touching the business logic.
+- The UI hides the edit button on other people's posts, but the API checks ownership as well. Hiding a button isn't security.
+- When validation fails, the API says which field is wrong, so the form can show the message under the right input.
+- Passwords are hashed with bcrypt, and passwords and tokens never show up in the logs. Unexpected errors return a generic message instead of a stack trace.
+- Login is rate limited, security headers are turned on, all SQL queries are parameterised, and post content is shown as plain text, so there's no room for SQL injection or XSS.
+- I used plain SQL instead of an ORM, and React's built-in state instead of something like Redux. With two tables and a handful of pages, those tools would add more setup than they're worth.
 
----
-
-## Key decisions
-
-- **Security is enforced on the server.** The UI hides the Edit button on other people's posts, but the API checks ownership too. Hiding a button isn't security.
-- **Errors are predictable.** Every error comes back in the same shape with a clear message. Validation errors point to the exact field, so the form highlights the right input.
-- **Nothing sensitive leaks.** Passwords are hashed, unexpected errors return a generic message (no stack traces), and passwords and tokens are hidden from the logs.
-- **The basics are protected.** Login is rate-limited, security headers are on, queries are parameterised (no SQL injection), and post content is shown as plain text (no XSS).
-- **I kept it simple on purpose.** Plain SQL instead of an ORM and React's built-in state instead of a state library. For two tables and a handful of screens, the extra tools would add more setup than value.
-
----
-
-## API at a glance
+## API
 
 | Method | Endpoint | Login needed |
 | --- | --- | --- |
 | GET | `/api/posts?page=1&search=react` | No |
 | GET | `/api/posts/:id` | No |
 | POST | `/api/posts` | Yes |
-| PUT | `/api/posts/:id` | Yes, and you must be the author |
-| DELETE | `/api/posts/:id` | Yes, and you must be the author |
-| POST | `/api/auth/register` · `/api/auth/login` | No |
+| PUT | `/api/posts/:id` | Yes, and only the author |
+| DELETE | `/api/posts/:id` | Yes, and only the author |
+| POST | `/api/auth/register` and `/api/auth/login` | No |
 
-Errors always look like this:
+Errors always have this shape:
 
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "Request validation failed",
              "details": [{ "field": "title", "message": "Title must be at least 3 characters" }] } }
 ```
 
----
-
 ## Tests
 
 ```bash
-cd backend && npm test     # services, API endpoints and real SQL (in-memory Postgres)
-cd frontend && npm test    # form behaviour and validation
+cd backend && npm test
+cd frontend && npm test
 ```
 
----
+The backend tests cover the services, the API endpoints and the SQL itself, using an in-memory Postgres. The frontend tests cover the form and the validation rules. GitHub Actions runs linting, type checks, tests and the build on every push.
 
-## What I'd do next
+## How I used AI
 
-- Move the login token into a secure cookie instead of browser storage.
-- Add Markdown support for posts, plus drafts and tags.
-- Add end-to-end tests that click through the real app.
-- Use Postgres full-text search once there are lots of posts.
+The brief encourages using AI tools, so I built this with Claude Code as my coding agent. It helped me write the code quickly, while I decided what got built, set the standard for the code, made the trade-offs and checked that everything actually works.
+
+A few things I did along the way:
+- Went through the brief point by point so nothing was missed, then added all three bonuses.
+- Asked for readable code with comments only where they help, and a commit history that shows the build step by step.
+- Switched from Java to TypeScript when the Java tools wouldn't install on my machine, so the project could be properly built and tested.
+- Installed Docker, fixed a permissions problem so it runs without `sudo`, and ran the full app against a real Postgres database. I also set up the GitHub repo and CI.
+- Didn't count anything as done without proof: passing tests, a green CI run, every flow tested in the browser, and the Docker setup checked end to end.
